@@ -1,0 +1,11 @@
+{
+  "n": 200,
+  "seed": 1,
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "dtype": "bfloat16",
+  "relation_accuracy": 0.98,
+  "gold_among_candidates (ceiling)": 0.69,
+  "first with relation, top-5 (CP2 v1)": 0.465,
+  "first with relation, top-10": 0.505,
+  "first with relation, top-20": 0.525
+}

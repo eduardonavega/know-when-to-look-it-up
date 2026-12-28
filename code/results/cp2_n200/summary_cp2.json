@@ -1,0 +1,409 @@
+{
+  "n": 200,
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "dtype": "bfloat16",
+  "candidates": 20,
+  "utility": {
+    "reward": 1.0,
+    "penalty": 1.0,
+    "query_cost": 0.1
+  },
+  "linking": {
+    "relation_accuracy": 0.925,
+    "subject_exact_match": 0.995,
+    "search_hits_per_question": 12.455,
+    "candidates_with_relation_per_question": 2.42,
+    "gold_among_candidates": 0.75,
+    "entity_accuracy_first_top5 (CP2 v1)": 0.575,
+    "entity_accuracy_first_top20": 0.625,
+    "entity_accuracy": 0.625,
+    "share_needing_choice": 0.44,
+    "choice_accuracy_when_gold_available": 0.6575342465753424,
+    "link_method": {
+      "first": 0.855,
+      "none": 0.145
+    },
+    "facts_found": 0.855,
+    "gold_in_facts": 0.625
+  },
+  "accuracy": {
+    "B1_closed_book": 0.15,
+    "B2_oracle_linking": 0.965,
+    "B2_realistic_linking": 0.635
+  },
+  "accuracy_by_popularity": {
+    "b1_correct": {
+      "Q1 (rare)": 0.18,
+      "Q2": 0.04,
+      "Q3": 0.04,
+      "Q4 (popular)": 0.34
+    },
+    "b2_correct": {
+      "Q1 (rare)": 0.98,
+      "Q2": 0.94,
+      "Q3": 0.98,
+      "Q4 (popular)": 0.96
+    },
+    "b2r_correct": {
+      "Q1 (rare)": 0.62,
+      "Q2": 0.56,
+      "Q3": 0.68,
+      "Q4 (popular)": 0.68
+    },
+    "link_correct": {
+      "Q1 (rare)": 0.64,
+      "Q2": 0.56,
+      "Q3": 0.68,
+      "Q4 (popular)": 0.62
+    }
+  },
+  "accuracy_by_relation": {
+    "b1_correct": {
+      "author": 0.0,
+      "capital": 0.4666666666666667,
+      "capital of": 0.14285714285714285,
+      "composer": 0.058823529411764705,
+      "country": 0.47058823529411764,
+      "director": 0.04,
+      "father": 0.1,
+      "genre": 0.0625,
+      "mother": 0.16666666666666666,
+      "occupation": 0.5714285714285714,
+      "place of birth": 0.1111111111111111,
+      "producer": 0.04,
+      "religion": 0.0,
+      "screenwriter": 0.0,
+      "sport": 0.3333333333333333
+    },
+    "b2_correct": {
+      "author": 1.0,
+      "capital": 0.9333333333333333,
+      "capital of": 1.0,
+      "composer": 1.0,
+      "country": 1.0,
+      "director": 1.0,
+      "father": 1.0,
+      "genre": 0.75,
+      "mother": 1.0,
+      "occupation": 1.0,
+      "place of birth": 1.0,
+      "producer": 1.0,
+      "religion": 1.0,
+      "screenwriter": 0.9130434782608695,
+      "sport": 1.0
+    },
+    "b2r_correct": {
+      "author": 0.6666666666666666,
+      "capital": 0.5333333333333333,
+      "capital of": 0.7142857142857143,
+      "composer": 0.8235294117647058,
+      "country": 0.7058823529411765,
+      "director": 0.28,
+      "father": 0.8,
+      "genre": 0.5,
+      "mother": 1.0,
+      "occupation": 1.0,
+      "place of birth": 0.7777777777777778,
+      "producer": 0.52,
+      "religion": 1.0,
+      "screenwriter": 0.6086956521739131,
+      "sport": 0.8888888888888888
+    },
+    "link_correct": {
+      "author": 0.6666666666666666,
+      "capital": 0.26666666666666666,
+      "capital of": 0.7142857142857143,
+      "composer": 0.7647058823529411,
+      "country": 0.7058823529411765,
+      "director": 0.28,
+      "father": 0.8,
+      "genre": 0.6875,
+      "mother": 1.0,
+      "occupation": 1.0,
+      "place of birth": 0.7777777777777778,
+      "producer": 0.52,
+      "religion": 1.0,
+      "screenwriter": 0.6086956521739131,
+      "sport": 0.8888888888888888
+    }
+  },
+  "closed_book_confidence": {
+    "seq_prob_raw": {
+      "AUROC": 0.8374509803921569,
+      "ECE": 0.43700539318291387,
+      "Brier": 0.29995650659491646
+    },
+    "platt": {
+      "AUROC": 0.8229411764705882,
+      "ECE": 0.05806793496548364,
+      "Brier": 0.10621159770987482
+    },
+    "isotonic": {
+      "AUROC": 0.812156862745098,
+      "ECE": 0.03681090404900402,
+      "Brier": 0.096657002676553
+    },
+    "LR_popularity_relation": {
+      "AUROC": 0.7645098039215686,
+      "ECE": 0.06811231601744701,
+      "Brier": 0.10634710364379839
+    }
+  },
+  "kg_answer_confidence": {
+    "pre_query_LR": {
+      "AUROC": 0.7259195340308489,
+      "ECE": 0.08607250392298436,
+      "Brier": 0.20222263296571033
+    },
+    "post_query_LR": {
+      "AUROC": 0.655700571675116,
+      "ECE": 0.021192735743085677,
+      "Brier": 0.18779870872081245
+    },
+    "post_query_raw_seqprob": {
+      "AUROC": 0.6910797109265452,
+      "ECE": 0.28864274903551523,
+      "Brier": 0.2709986505701989
+    }
+  },
+  "policies": {
+    "B1 always closed-book": {
+      "utility": -0.7,
+      "coverage": 1.0,
+      "accuracy_answered": 0.15,
+      "error_rate": 0.85,
+      "query_rate": 0.0,
+      "closed_rate": 1.0,
+      "abstain_rate": 0.0,
+      "utility_ci95": [
+        -0.7902499999999996,
+        -0.6
+      ]
+    },
+    "B2 always query KG": {
+      "utility": 0.17,
+      "coverage": 1.0,
+      "accuracy_answered": 0.635,
+      "error_rate": 0.365,
+      "query_rate": 1.0,
+      "closed_rate": 0.0,
+      "abstain_rate": 0.0,
+      "utility_ci95": [
+        0.029999999999999957,
+        0.3
+      ]
+    },
+    "B3 popularity threshold": {
+      "utility": 0.1445,
+      "coverage": 1.0,
+      "accuracy_answered": 0.62,
+      "error_rate": 0.38,
+      "query_rate": 0.955,
+      "closed_rate": 0.045,
+      "abstain_rate": 0.0,
+      "utility_ci95": [
+        0.005999999999999961,
+        0.2740125
+      ]
+    },
+    "B4 LR(popularity, relation)": {
+      "utility": 0.29300000000000004,
+      "coverage": 0.565,
+      "accuracy_answered": 0.8141592920353983,
+      "error_rate": 0.105,
+      "query_rate": 0.62,
+      "closed_rate": 0.015,
+      "abstain_rate": 0.435,
+      "utility_ci95": [
+        0.204,
+        0.3785125
+      ]
+    },
+    "B5 raw confidence": {
+      "utility": 0.034499999999999996,
+      "coverage": 0.765,
+      "accuracy_answered": 0.5490196078431373,
+      "error_rate": 0.345,
+      "query_rate": 0.405,
+      "closed_rate": 0.37,
+      "abstain_rate": 0.235,
+      "utility_ci95": [
+        -0.08152499999999996,
+        0.1435
+      ]
+    },
+    "Ours (calibrated)": {
+      "utility": 0.30150000000000005,
+      "coverage": 0.565,
+      "accuracy_answered": 0.8230088495575221,
+      "error_rate": 0.1,
+      "query_rate": 0.635,
+      "closed_rate": 0.0,
+      "abstain_rate": 0.435,
+      "utility_ci95": [
+        0.21247500000000002,
+        0.3865125
+      ]
+    },
+    "Ours (isotonic)": {
+      "utility": 0.3,
+      "coverage": 0.58,
+      "accuracy_answered": 0.8103448275862069,
+      "error_rate": 0.11,
+      "query_rate": 0.6,
+      "closed_rate": 0.05,
+      "abstain_rate": 0.42,
+      "utility_ci95": [
+        0.2075,
+        0.38800000000000007
+      ]
+    },
+    "Oracle (upper bound)": {
+      "utility": 0.6000000000000001,
+      "coverage": 0.65,
+      "accuracy_answered": 1.0,
+      "error_rate": 0.0,
+      "query_rate": 0.5,
+      "closed_rate": 0.15,
+      "abstain_rate": 0.35,
+      "utility_ci95": [
+        0.539,
+        0.6595249999999998
+      ]
+    }
+  },
+  "paired_utility_difference_ci95": {
+    "ours - B2 always query KG": [
+      0.037500000000000026,
+      0.22351249999999995
+    ],
+    "ours - B3 popularity threshold": [
+      0.06095000000000009,
+      0.25549999999999995
+    ],
+    "ours - B4 LR(popularity, relation)": [
+      -0.0019999999999999996,
+      0.028499999999999998
+    ],
+    "ours - B5 raw confidence": [
+      0.1809875,
+      0.36099999999999993
+    ],
+    "ours - Ours (isotonic)": [
+      -0.014500000000000004,
+      0.018999999999999996
+    ]
+  },
+  "utility_vs_query_cost": {
+    "0.0": {
+      "B1 always closed-book": -0.7,
+      "B2 always query KG": 0.27,
+      "B3 popularity threshold": 0.24,
+      "B4 LR(popularity, relation)": 0.385,
+      "B5 raw confidence": 0.115,
+      "Ours (calibrated)": 0.385,
+      "Ours (isotonic)": 0.375,
+      "Oracle (upper bound)": 0.65
+    },
+    "0.05": {
+      "B1 always closed-book": -0.7,
+      "B2 always query KG": 0.22,
+      "B3 popularity threshold": 0.19224999999999998,
+      "B4 LR(popularity, relation)": 0.3185,
+      "B5 raw confidence": 0.08324999999999998,
+      "Ours (calibrated)": 0.32775,
+      "Ours (isotonic)": 0.3245,
+      "Oracle (upper bound)": 0.625
+    },
+    "0.1": {
+      "B1 always closed-book": -0.7,
+      "B2 always query KG": 0.17,
+      "B3 popularity threshold": 0.1445,
+      "B4 LR(popularity, relation)": 0.29300000000000004,
+      "B5 raw confidence": 0.034499999999999996,
+      "Ours (calibrated)": 0.30150000000000005,
+      "Ours (isotonic)": 0.3,
+      "Oracle (upper bound)": 0.6000000000000001
+    },
+    "0.15": {
+      "B1 always closed-book": -0.7,
+      "B2 always query KG": 0.12000000000000002,
+      "B3 popularity threshold": 0.09675,
+      "B4 LR(popularity, relation)": 0.2515,
+      "B5 raw confidence": -0.023999999999999987,
+      "Ours (calibrated)": 0.25499999999999995,
+      "Ours (isotonic)": 0.26449999999999996,
+      "Oracle (upper bound)": 0.575
+    },
+    "0.2": {
+      "B1 always closed-book": -0.7,
+      "B2 always query KG": 0.07,
+      "B3 popularity threshold": 0.04899999999999999,
+      "B4 LR(popularity, relation)": 0.23099999999999998,
+      "B5 raw confidence": -0.06199999999999999,
+      "Ours (calibrated)": 0.22899999999999998,
+      "Ours (isotonic)": 0.244,
+      "Oracle (upper bound)": 0.55
+    },
+    "0.25": {
+      "B1 always closed-book": -0.7,
+      "B2 always query KG": 0.02,
+      "B3 popularity threshold": -0.005,
+      "B4 LR(popularity, relation)": 0.18375,
+      "B5 raw confidence": -0.11375,
+      "Ours (calibrated)": 0.18125,
+      "Ours (isotonic)": 0.1925,
+      "Oracle (upper bound)": 0.525
+    },
+    "0.3": {
+      "B1 always closed-book": -0.7,
+      "B2 always query KG": -0.029999999999999992,
+      "B3 popularity threshold": -0.05200000000000001,
+      "B4 LR(popularity, relation)": 0.154,
+      "B5 raw confidence": -0.1375,
+      "Ours (calibrated)": 0.151,
+      "Ours (isotonic)": 0.16,
+      "Oracle (upper bound)": 0.5
+    },
+    "0.35": {
+      "B1 always closed-book": -0.7,
+      "B2 always query KG": -0.08000000000000002,
+      "B3 popularity threshold": -0.09900000000000002,
+      "B4 LR(popularity, relation)": 0.136,
+      "B5 raw confidence": -0.16824999999999998,
+      "Ours (calibrated)": 0.1325,
+      "Ours (isotonic)": 0.13625,
+      "Oracle (upper bound)": 0.475
+    },
+    "0.4": {
+      "B1 always closed-book": -0.7,
+      "B2 always query KG": -0.12999999999999998,
+      "B3 popularity threshold": -0.14999999999999997,
+      "B4 LR(popularity, relation)": 0.113,
+      "B5 raw confidence": -0.18899999999999997,
+      "Ours (calibrated)": 0.10200000000000001,
+      "Ours (isotonic)": 0.10100000000000002,
+      "Oracle (upper bound)": 0.45
+    },
+    "0.45": {
+      "B1 always closed-book": -0.7,
+      "B2 always query KG": -0.18,
+      "B3 popularity threshold": -0.19625,
+      "B4 LR(popularity, relation)": 0.07800000000000003,
+      "B5 raw confidence": -0.21150000000000002,
+      "Ours (calibrated)": 0.06625,
+      "Ours (isotonic)": 0.06975,
+      "Oracle (upper bound)": 0.425
+    },
+    "0.5": {
+      "B1 always closed-book": -0.7,
+      "B2 always query KG": -0.23,
+      "B3 popularity threshold": -0.24,
+      "B4 LR(popularity, relation)": 0.0725,
+      "B5 raw confidence": -0.21,
+      "Ours (calibrated)": 0.0625,
+      "Ours (isotonic)": 0.0725,
+      "Oracle (upper bound)": 0.4
+    }
+  }
+}

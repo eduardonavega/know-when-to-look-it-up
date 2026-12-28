@@ -1,0 +1,9 @@
+torch
+transformers
+accelerate
+pandas
+numpy
+scikit-learn
+matplotlib
+requests
+SPARQLWrapper

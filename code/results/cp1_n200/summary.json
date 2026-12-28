@@ -1,0 +1,51 @@
+{
+  "n": 200,
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "k_samples": 5,
+  "accuracy": {
+    "B1_closed_book": 0.15,
+    "B2_always_KG": 0.965
+  },
+  "kg": {
+    "coverage": 0.995,
+    "gold_in_kg": 0.985
+  },
+  "accuracy_by_popularity": {
+    "b1_correct": {
+      "Q1 (rare)": 0.18,
+      "Q2": 0.04,
+      "Q3": 0.04,
+      "Q4 (popular)": 0.34
+    },
+    "b2_correct": {
+      "Q1 (rare)": 0.98,
+      "Q2": 0.94,
+      "Q3": 0.98,
+      "Q4 (popular)": 0.96
+    }
+  },
+  "uncertainty_closed_book": {
+    "seq. prob": {
+      "AUROC": 0.8374509803921569,
+      "ECE": 0.43700539318291387,
+      "Brier": 0.29995650659491646
+    },
+    "self-consistency": {
+      "AUROC": 0.8205882352941176,
+      "ECE": 0.136,
+      "Brier": 0.15000000000000002
+    },
+    "Platt(log-prob)": {
+      "AUROC": 0.8229411764705882,
+      "ECE": 0.05806793496548368,
+      "Brier": 0.10621159770987482
+    },
+    "LR(popularity, relation)": {
+      "AUROC": 0.7645098039215686,
+      "ECE": 0.06811231601744697,
+      "Brier": 0.10634710364379842
+    }
+  },
+  "AUROC_neg_answer_entropy": 0.7976470588235295,
+  "AUROC_log_popularity": 0.6307843137254902
+}

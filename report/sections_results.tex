@@ -1,0 +1,302 @@
+\section{Experimentação}
+
+Todos os números referem-se às 1000 perguntas de teste; as probabilidades são out-of-fold e os intervalos são intervalos bootstrap de 95\%. Salvo indicação em contrário, $\lambda{=}1$ e $c_q{=}0{,}1$.
+
+\subsection{O Pipeline do Grafo de Conhecimento}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Accuracy closed-book (B1) & 13,5\% \\
+Accuracy com o KG, oracle linking & 94,9\% \\
+Accuracy com o KG, realistic linking (B2) & 61,3\% \\
+\midrule
+Relação extraída corretamente & 93,9\% \\
+Sujeito extraído corretamente & 98,7\% \\
+Entidade correta entre os 20 candidatos & 72,9\% \\
+Linking correto & 57,6\% \\
+Factos encontrados para a entidade escolhida & 86,2\% \\
+Resposta correta entre os factos recuperados & 60,0\% \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Causas dos 387 erros do B2}} \\
+\quad escolhido o candidato errado & 136 \\
+\quad entidade correta não devolvida pela pesquisa & 108 \\
+\quad nenhum candidato tem a relação pedida & 86 \\
+\quad relação extraída erradamente & 40 \\
+\quad LLM leu mal factos corretos & 10 \\
+\quad valor do KG difere da gold answer & 7 \\
+\bottomrule
+\end{tabular}
+\caption{Pipeline do KG com oracle linking e realistic linking.}
+\label{tab:kg}
+\end{table}
+
+A Tabela~\ref{tab:kg} separa as componentes do pipeline do KG. Com oracle linking, a resposta do KG está certa em 94,9\% dos casos, por isso a Wikidata cobre quase todos os factos do PopQA e o LLM lê bem os triplos. Com realistic linking a accuracy desce para 61,3\%: 85\% dos 387 erros vêm do entity linking (candidato errado, entidade correta não devolvida ou nenhum candidato com a relação) e apenas 17 do conteúdo do KG ou da leitura do LLM. Os nomes no PopQA são muito ambíguos (\emph{Proof}, \emph{Rebel}, \emph{The Wedding}) e, em vários casos, a pergunta está mesmo subespecificada: ``Who is the author of \emph{Proof}?'' tem gold answer para uma de muitas obras com esse título, enquanto o nosso pipeline devolve David Auburn, autor da peça \emph{Proof}. A extração da relação é fiável, exceto para \emph{capital} (14,6\%), que o modelo confunde com \emph{capital of}.
+
+Por isso o cenário do CP1 (oracle linking) tornava a decisão trivial: com o KG a acertar 95\%, consultar sempre é ótimo. O realistic linking torna o KG falível, e o modelo depois da consulta estima essa fiabilidade.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\columnwidth]{fig/accuracy_by_popularity.png}
+\caption{Accuracy por quartil de popularidade do sujeito.}
+\label{fig:popularity}
+\end{figure}
+
+A Figura~\ref{fig:popularity} mostra a accuracy por popularidade. A accuracy closed-book só segue a direção esperada nos extremos: o modelo acerta 26,4\% no quartil mais popular, mas apenas 5--6\% nos quartis do meio e 16,8\% no mais raro, porque este contém muitas perguntas de \emph{country} e \emph{sport}, que são fáceis. Com oracle linking o KG é quase igualmente bom em todos os quartis (90--97\%), enquanto com realistic linking acompanha a accuracy do linking (51--64\%). O tipo de relação prevê a correção closed-book muito melhor do que a popularidade (Tabela~\ref{tab:relation}): a accuracy vai de 0,7\% (\emph{director}) e 1,0\% (\emph{producer}) a 61,7\% (\emph{country}) e 56,8\% (\emph{sport}). As relações de filmes e livros (\emph{director}, \emph{screenwriter}, \emph{genre}, \emph{producer}) juntam uma accuracy closed-book quase nula aos títulos mais ambíguos, por isso quase não dão utilidade. Para \emph{capital}, a relação só é extraída corretamente em 14,6\% dos casos e só 12,5\% das entidades têm linking correto, mas a resposta com o KG está certa em 56,2\% dos casos, porque o modelo já conhece muitas destas capitais.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Relação & $n$ & CB & KG$_o$ & KG$_r$ & Rel. & Link & Util. \\
+\midrule
+director & 134 & 0,7 & 99,3 & 43,3 & 95,5 & 43,3 & 0,06 \\
+genre & 121 & 9,1 & 86,8 & 49,6 & 100 & 48,8 & 0,01 \\
+screenwriter & 119 & 4,2 & 95,0 & 49,6 & 100 & 51,3 & 0,04 \\
+author & 116 & 5,2 & 95,7 & 62,9 & 100 & 56,0 & 0,30 \\
+producer & 103 & 1,0 & 98,1 & 55,3 & 99,0 & 57,3 & 0,06 \\
+composer & 72 & 1,4 & 98,6 & 62,5 & 97,2 & 62,5 & 0,28 \\
+father & 50 & 18,0 & 100 & 90,0 & 94,0 & 90,0 & 0,74 \\
+capital & 48 & 54,2 & 91,7 & 56,2 & 14,6 & 12,5 & 0,14 \\
+place of birth & 48 & 18,8 & 93,8 & 81,2 & 97,9 & 83,3 & 0,53 \\
+country & 47 & 61,7 & 100 & 76,6 & 100 & 55,3 & 0,45 \\
+occupation & 40 & 12,5 & 97,5 & 87,5 & 100 & 87,5 & 0,63 \\
+sport & 37 & 56,8 & 100 & 91,9 & 97,3 & 81,1 & 0,74 \\
+religion & 24 & 8,3 & 75,0 & 75,0 & 100 & 87,5 & 0,48 \\
+capital of & 22 & 27,3 & 90,9 & 59,1 & 77,3 & 63,6 & 0,33 \\
+mother & 13 & 0,0 & 100 & 92,3 & 92,3 & 84,6 & 0,83 \\
+color & 6 & 50,0 & 33,3 & 33,3 & 100 & 16,7 & 0,00 \\
+\bottomrule
+\end{tabular}}
+\caption{Resultados por relação (\%): accuracy closed-book (CB), accuracy com o KG com oracle linking (KG$_o$) e realistic linking (KG$_r$), accuracy da extração da relação e do entity linking, e utilidade média da nossa política.}
+\label{tab:relation}
+\end{table}
+
+\subsection{Sinais de Incerteza e Calibração}
+
+\begin{table}[!tb]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Sinal (closed-book) & AUROC$\uparrow$ & AURC$\downarrow$ & ECE$\downarrow$ & Brier$\downarrow$ \\
+\midrule
+Sequence prob.\ (bruta) & 0,850 & 0,678 & 0,425 & 0,276 \\
+Self-consistency (bruta) & 0,824 & 0,716 & 0,124 & 0,123 \\
+Lexical entropy & 0,841 & 0,709 & -- & -- \\
+Semantic entropy & 0,839 & 0,711 & -- & -- \\
+Semantic consist.\ (bruta) & 0,826 & 0,715 & 0,140 & 0,130 \\
+Verbalised (bruta) & 0,676 & 0,813 & 0,613 & 0,544 \\
+Log da popularidade & 0,594 & 0,776 & -- & -- \\
+\midrule
+Platt(log-prob) & 0,846 & 0,682 & 0,041 & 0,086 \\
+Isotónica(log-prob) & 0,837 & 0,686 & 0,023 & 0,080 \\
+Platt(verbalised) & 0,669 & 0,807 & 0,002 & 0,112 \\
+LR(popularidade, relação) & 0,900 & 0,672 & 0,028 & 0,077 \\
+Naive Bayes(rel., pop., logp) & 0,910 & 0,662 & 0,041 & 0,078 \\
+LR(todos os sinais) & \textbf{0,917} & \textbf{0,654} & \textbf{0,015} & \textbf{0,067} \\
+LR(todos), $C{=}10^4$, bruta & 0,898 & 0,659 & 0,019 & 0,070 \\
+LR(todos), $C{=}10^4$, temperatura & 0,898 & 0,660 & 0,026 & 0,070 \\
+\bottomrule
+\end{tabular}}
+\caption{Previsão da correção closed-book (taxa base 13,5\%). As entropias e a popularidade são pontuações, não probabilidades, por isso o ECE e o Brier não se aplicam. As linhas calibradas são out-of-fold.}
+\label{tab:signals}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=0.78\linewidth]{fig/reliability.png}
+\caption{Reliability diagram da confiança closed-book (intervalos com pelo menos 5 perguntas).}
+\label{fig:reliability}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=0.78\linewidth]{fig/risk_coverage.png}
+\caption{Curvas risk--coverage das respostas closed-book; a linha pontilhada é a taxa de erro de responder a tudo.}
+\label{fig:riskcov}
+\end{minipage}
+\end{figure*}
+
+A Tabela~\ref{tab:signals} e a Figura~\ref{fig:reliability} comparam os sinais. Destacam-se três resultados.
+
+\paragraph{Ordenar e estar calibrado são propriedades diferentes.} A probabilidade bruta da sequência ordena bem as respostas (AUROC 0,850, o melhor sinal individual do LLM), mas está muito mal calibrada (ECE 0,425): o modelo está confiante muito mais vezes do que acerta. O Platt scaling mantém a ordenação e reduz o ECE dez vezes. Inversamente, o Platt scaling torna a verbalised confidence quase perfeitamente calibrada (ECE 0,002), mas inútil para ordenar (AUROC 0,669): uma função calibrada só consegue puxar todas as previsões para a taxa base.
+
+\paragraph{A verbalised confidence é fortemente sobreconfiante.} O modelo indica 100\% em 48,9\% das suas respostas, que só estão certas em 22,1\% dos casos, e usa quase só quatro valores (0, 50, 85 e 100). Isto confirma, num modelo de 1,5B, a sobreconfiança descrita por \citet{xiong2024}.
+
+\paragraph{A semantic entropy não supera aqui sinais mais baratos.} O agrupamento semântico junta variantes como \emph{London} e \emph{London, England} (em média 4,1 grupos em 5 amostras), mas a sua AUROC (0,839) não é superior à da lexical entropy (0,841) nem à da log-probabilidade de uma só geração (0,850). Com respostas curtas a variação lexical é pequena, e um modelo fraco erra muitas vezes de forma consistente, o que a entropia não consegue detetar \cite{farquhar2024}. A semantic entropy exigiu ainda cerca de 2,4\,s de computação de NLI por pergunta no nosso CPU.
+
+\paragraph{As características baratas contêm a maior parte da informação.} Uma LR só com a popularidade e a relação, sem geração, já atinge AUROC 0,900; com todos os sinais do LLM obtém-se o melhor modelo (AUROC 0,917, ECE 0,015, Brier 0,067). Na curva risk--coverage (Figura~\ref{fig:riskcov}) a LR-todos tem o menor risco em quase todas as coberturas, com 71\% de accuracy nos 10\% de respostas mais confiantes, contra 63\% da log-probabilidade e 29\% da verbalised confidence. O temperature scaling não ajudou: as temperaturas aprendidas (1,28--1,37) apenas corrigiram uma ligeira sobreconfiança do modelo pouco regularizado, e a regressão logística normal com regularização L2 já estava melhor calibrada. A regressão isotónica deu um ECE menor do que o Platt scaling com uma AUROC ligeiramente menor, porque a sua função em escada cria muitos empates.
+
+\subsection{Políticas de Decisão}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Política & Utilidade [IC 95\%] & Cob. & Acc. & Cons. & CB \\
+\midrule
+B1 closed-book & $-$0,730 [$-$0,77; $-$0,69] & 100 & 13,5 & 0 & 100 \\
+B2 consultar sempre & 0,126 [0,07; 0,19] & 100 & 61,3 & 100 & 0 \\
+B3 popularidade & 0,126 [0,07; 0,19] & 100 & 61,3 & 100 & 0 \\
+B4 LR(pop., rel.) & 0,241 [0,20; 0,28] & 53,5 & 77,9 & 57,9 & 4,0 \\
+B4$'$ Naive Bayes & 0,239 [0,20; 0,28] & 54,7 & 76,8 & 54,0 & 9,0 \\
+B5 conf.\ bruta & $-$0,064 [$-$0,12; $-$0,01] & 75,8 & 48,3 & 38,3 & 40,4 \\
+\midrule
+Nossa, Platt & 0,246 [0,20; 0,29] & 52,8 & 79,2 & 61,6 & 0,0 \\
+Nossa, isotónica & 0,246 [0,21; 0,29] & 53,7 & 78,2 & 57,1 & 5,3 \\
+Nossa, LR-todos & \textbf{0,253} [0,21; 0,29] & 53,4 & 79,0 & 57,0 & 4,9 \\
+Nossa, temperatura & 0,253 [0,21; 0,29] & 53,4 & 79,0 & 57,1 & 4,8 \\
+\midrule
+Oracle & 0,579 [0,55; 0,61] & 62,8 & 100 & 49,3 & 13,5 \\
+\bottomrule
+\end{tabular}}
+\caption{Políticas ($\lambda{=}1$, $c_q{=}0{,}1$). Cob.: perguntas respondidas; Acc.: accuracy nas perguntas respondidas; Cons.: consultas ao KG; CB: respondidas closed-book (tudo em \%).}
+\label{tab:policies}
+\end{table}
+
+A Tabela~\ref{tab:policies} compara as políticas. A política calibrada duplica a utilidade de consultar sempre: a diferença emparelhada com o B2 vai de $+0{,}078$ a $+0{,}160$, e com o B5, não calibrado, de $+0{,}270$ a $+0{,}354$. O B5 mostra porque é que a calibração importa para decidir: a probabilidade bruta da sequência ultrapassa 0,5 em 56\% das perguntas, por isso o B5 responde closed-book a 40\% delas, quando o modelo só acerta 13,5\% no total, e a sua utilidade fica negativa. O B3 aprende a consultar sempre, porque mesmo no quartil mais popular a accuracy closed-book (26\%) fica muito abaixo da do KG (69\%), e o B3 não tem a opção de se abster.
+
+As políticas calibradas e os B4 baratos estão estatisticamente empatados (Platt contra B4: $[-0{,}006; +0{,}018]$); só a LR-todos é significativamente, ainda que pouco, melhor do que o B4 ($[+0{,}003; +0{,}022]$). As políticas tomam a mesma ação em 91--96\% das perguntas. A razão é que, com este modelo, $p_0$ raramente é suficientemente alto para responder sem consultar: a confiança calibrada pelo Platt só ultrapassa 0,5 em 1,4\% das perguntas, e a sua forma sigmoide subestima as respostas mais confiantes (Figura~\ref{fig:reliability}), pelo que a política Platt nunca responde closed-book. A LR-todos ultrapassa 0,5 em 10,6\% das perguntas e responde closed-book a 49 delas, sobretudo de \emph{capital}, \emph{country} e \emph{capital of}, com 85,7\% de accuracy e sem custo de consulta.
+
+\paragraph{De onde vem o ganho.} Retirar à nossa política a abstenção depois da consulta baixa a sua utilidade de 0,246 para 0,196; acrescentá-la ao B2 sobe o B2 de 0,126 para 0,237. A maior parte da melhoria sobre consultar sempre vem, portanto, da segunda fase: reconhecer, depois da consulta, que a resposta do KG é duvidosa. A fase anterior à consulta contribui com o resto, abstendo-se diretamente, sem pagar a consulta, em cerca de 38\% das perguntas, onde nem o KG deverá ajudar ($q$ baixo).
+
+\paragraph{Efeito do limite inferior de Jensen.} A fase 1 subvaloriza a consulta (Secção~3.2), por isso a política tende a abster-se sem consultar. Como todas as respostas do KG foram calculadas, podemos medir o custo disso. Das 384 perguntas em que se absteve diretamente, o KG teria acertado 176; a segunda fase teria respondido a 307, 168 certas e 139 erradas, o que, depois de 38,4 em custos de consulta, dá uma variação líquida de $-0{,}009$ por pergunta. Substituir o limite por uma estimativa out-of-fold do valor exato (a média de $\max\{(1+\lambda)p_1-\lambda, 0\}$ dentro dos decis de $q$) faz a política consultar todas as perguntas e dá 0,237 em vez de 0,246, uma diferença não significativa ($[-0{,}024; +0{,}044]$). A aproximação é, portanto, inofensiva aqui: nestas perguntas, as respostas depois da consulta só estão certas em 55\% dos casos, demasiado perto do ponto de equilíbrio para pagar a consulta.
+
+
+
+\subsection{Comparação com o Mesmo Orçamento de Consultas}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Orçamento de consultas & 10\% & 25\% & 50\% & 75\% & 100\% \\
+\midrule
+Aleatório & 0,024 & 0,069 & 0,126 & 0,179 & 0,237 \\
+Menos populares primeiro & 0,038 & 0,071 & 0,100 & 0,145 & 0,237 \\
+Maior $q$ primeiro & 0,079 & 0,139 & 0,214 & 0,253 & 0,237 \\
+B4 LR(pop., rel.) & 0,093 & 0,158 & 0,227 & 0,246 & 0,237 \\
+Nossa, Platt & 0,091 & 0,144 & 0,214 & 0,254 & 0,237 \\
+Nossa, LR-todos & \textbf{0,112} & \textbf{0,172} & \textbf{0,247} & \textbf{0,260} & 0,237 \\
+\bottomrule
+\end{tabular}
+\caption{Utilidade quando todas as políticas podem consultar a mesma fração de perguntas (mesma regra depois da consulta para todas).}
+\label{tab:budget}
+\end{table}
+
+Para comparar políticas que consultam quantidades diferentes, a Tabela~\ref{tab:budget} fixa o orçamento. Cada política ordena as perguntas pelo ganho esperado de consultar, $U_{\text{consultar}} - \max(U_{\text{responder}}, 0)$, consulta a fração do topo e aplica a mesma regra depois da consulta; as ordenações sem probabilidade closed-book abstêm-se no resto. A LR-todos é a melhor ordenação em todos os orçamentos, e a vantagem é maior quando há poucas consultas (0,112 contra 0,091 do Platt e 0,024 do aleatório a 10\%). Consultar primeiro as entidades menos populares, como na adaptive retrieval \cite{mallen2023}, é apenas ligeiramente melhor do que ao acaso com orçamentos pequenos e pior a partir de 50\%: com realistic linking, as respostas do KG não são mais fiáveis para entidades mais raras (Figura~\ref{fig:popularity}). Todas as políticas convergem para 0,237 com 100\% de orçamento (consultar sempre e abster-se se houver dúvida); o melhor orçamento é cerca de 75\%, porque consultar as restantes perguntas custa mais do que as poucas respostas certas que acrescenta.
+
+\subsection{Ablações}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Modelo antes da consulta $p_0$ (LR) & AUROC & Brier & Utilidade \\
+\midrule
+Todos os sinais & 0,917 & 0,067 & 0,253 \\
+\quad sem relação & 0,854 & 0,080 & 0,234 \\
+\quad sem popularidade & 0,894 & 0,071 & 0,245 \\
+\quad sem verbalised confidence & 0,916 & 0,069 & 0,249 \\
+\quad sem log-prob & 0,915 & 0,068 & 0,254 \\
+\quad sem semantic entropy & 0,918 & 0,067 & 0,253 \\
+\quad sem self-consistency & 0,917 & 0,067 & 0,253 \\
+\midrule
+Modelo depois da consulta $p_1$ & AUROC & Brier & Utilidade \\
+\midrule
+Todas as características & 0,715 & 0,185 & 0,246 \\
+\quad sem log-prob da resposta do KG & 0,654 & 0,199 & 0,241 \\
+\quad sem concordância LLM--KG & 0,686 & 0,188 & 0,248 \\
+\quad sem indicador de factos encontrados & 0,713 & 0,185 & 0,246 \\
+\quad sem abstenção depois da consulta & -- & -- & 0,196 \\
+\bottomrule
+\end{tabular}
+\caption{Ablações. Parte superior: retirar um grupo de características à LR-todos. Parte inferior: retirar uma característica ao modelo depois da consulta da política Platt.}
+\label{tab:ablation}
+\end{table}
+
+A Tabela~\ref{tab:ablation} retira um grupo de características de cada vez. O tipo de relação é a característica mais importante de $p_0$ (AUROC $-$0,063, utilidade $-$0,019), seguido da popularidade. Os sinais do LLM são redundantes: retirar qualquer um muda a AUROC no máximo 0,002, porque todos medem quão concentrada está a distribuição de respostas. Sozinha, a log-probabilidade é o melhor sinal do LLM (AUROC 0,848), seguida da semantic entropy (0,836). Depois da consulta, a log-probabilidade da resposta do KG e a concordância LLM--KG melhoram a ordenação; a concordância é rara, porque o modelo closed-book erra 86,5\% das vezes, e retirá-la não altera a utilidade.
+
+\subsection{Sensibilidade e Robustez}
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=0.72\columnwidth]{fig/utility_vs_query_cost.png}
+\caption{Utilidade média à medida que o custo de uma consulta ao KG aumenta. A linha pontilhada marca o valor por omissão $c_q{=}0{,}1$.}
+\label{fig:utility}
+\end{figure}
+
+\paragraph{Custo da consulta.} A Figura~\ref{fig:utility} faz variar $c_q$ de 0 a 0,5. Consultar sempre (B2, B3) passa a ser pior do que abster-se em tudo quando $c_q$ ultrapassa cerca de 0,23, enquanto as políticas em duas fases se mantêm positivas consultando menos: com $c_q{=}0{,}5$ a nossa política consulta 21\% das perguntas (72\% com $c_q{=}0$) e mantém uma utilidade de 0,046, contra $-$0,274 do B2. A política não está, portanto, presa à consulta; consulta muitas vezes com o custo por omissão porque o modelo closed-book é fraco.
+
+\paragraph{Penalização das respostas erradas.} Com $\lambda{=}0{,}5$ os erros são baratos e todas as políticas respondem mais (cobertura 82\%, utilidade 0,360 para a nossa e para o B4, contra 0,320 do B2). Com $\lambda{=}2$ tornam-se conservadoras (cobertura 23\%, accuracy 87\%, utilidade 0,114), enquanto o B2 desce para $-$0,261. 
+
+\paragraph{Transferência entre níveis de popularidade.} Treinamos os calibradores em três quartis e testamos no quarto. No quartil mais popular, o Platt(log-prob) mantém a ordenação (AUROC 0,883 contra 0,881) mas fica subconfiante (média de $p$ 0,136 para uma taxa base de 26,4\%; ECE 0,128 contra 0,084); a LR baseada na popularidade transfere pior (AUROC 0,790 contra 0,846, ECE 0,217), porque tem de a extrapolar.
+
+\paragraph{Ajuste e avaliação disjuntos.} As previsões out-of-fold ajustam modelos diferentes sobre dados que se sobrepõem. Como verificação mais estrita, dividimos as perguntas em duas metades disjuntas, ajustamos todos os modelos (calibradores, $q$, $p_1$ e o limiar do B3) numa metade e avaliamos na outra, trocamos as metades e repetimos com 10 divisões aleatórias. As utilidades baixam ligeiramente, porque cada modelo vê metade dos dados, mas a ordem mantém-se: LR-todos 0,246 (entre 0,227 e 0,261), Platt 0,238, B4 0,236, B2 0,126, B3 0,120 e B5 $-$0,069.
+
+\paragraph{Leakage.} Há 954 sujeitos distintos; agrupar os folds por sujeito deixa a AUROC do Platt (0,849) e a utilidade (0,246) praticamente inalteradas.
+
+\subsection{Análise de Erros}
+
+\begin{table}[!b]
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lr@{}}
+\toprule
+Causa (oracle linking, 51 erros) & $n$ \\
+\midrule
+Resposta certa rejeitada pela comparação estrita & 15 \\
+LLM leu mal os factos (valor errado, erro de escrita, corte) & 14 \\
+Facto em falta no KG atual & 13 \\
+Rótulo ou granularidade do KG difere do gold & 7 \\
+Facto que muda com o tempo & 2 \\
+\bottomrule
+\end{tabular}}
+\caption{Auditoria manual dos erros com o KG e oracle linking.}
+\label{tab:audit}
+\end{table}
+
+Das 110 respostas erradas dadas pela nossa política, 96 vêm da fase de linking (52 candidatos errados, 37 entidades corretas nunca devolvidas, 7 relações mal extraídas), 7 de o valor do KG diferir da gold answer e apenas 7 de o LLM ler mal factos corretos. A política absteve-se em 472 perguntas; em 195 delas a resposta do KG teria estado certa, e esta é a principal perda que resta face ao oracle.
+
+\paragraph{Auditoria dos erros com o KG.} Auditámos manualmente as 51 perguntas respondidas erradamente mesmo com oracle linking, o que separa os erros do KG e da leitura dos erros de linking (Tabela~\ref{tab:audit}). Apenas 2 são mudanças reais ao longo do tempo (a Wikidata indica agora Ciudad de la Paz como capital da Guiné Equatorial, o PopQA tem Malabo; o Reino de Mysore teve várias capitais). 13 factos faltam no KG atual e 7 têm outro rótulo ou granularidade (\emph{Catholicism} contra \emph{Catholic Church}): desvios entre versões da Wikidata, não factos errados. 15 respostas estão na verdade certas, mas são rejeitadas pela comparação, sobretudo porque o modelo escreve \emph{horror} em vez de \emph{horror film}. As restantes 14 são erros de leitura: escolher o valor errado entre vários (6), ignorar os factos, escrever mal um nome ou ter a lista cortada pelo limite de 16 tokens. Triplos em falta significam, por isso, \emph{desconhecido} e não falso, e as accuracies do KG apresentadas são limites inferiores.
+
+
+
+\paragraph{Exemplos.} Casos típicos do pipeline realista:
+
+\noindent\textbf{Bom:} ``In what city was Mike Gregory born?'' A resposta closed-book \emph{Birmingham} tem $p_0{=}0{,}003$; a política consulta ($q{=}0{,}86$, uma pergunta de \emph{place of birth} com linking correto), o KG devolve \emph{Bath} e a resposta está certa.
+
+\noindent\textbf{Mau (linking):} ``Who was the screenwriter for \emph{Rebel}?'' liga a um filme com esse título e devolve \emph{David Mich\^od} com $p_1{=}0{,}69$, mas o gold (Raghava Lawrence) é de outro filme homónimo; nenhuma característica revela a entidade errada.
+
+\noindent\textbf{Mau (abstenção):} ``What genre is \emph{Steps}?'' A resposta do KG \emph{pop music} está certa, mas $p_1{=}0{,}34$, por isso a política abstém-se.
+
+\section{Conclusões e Trabalho Futuro}
+
+Estudámos se a incerteza calibrada ajuda um LLM pequeno a decidir entre responder, consultar a Wikidata e abster-se. As principais conclusões são:
+(1) A calibração é necessária para decidir: o mesmo sinal usado em bruto (B5) tem utilidade negativa, enquanto calibrado dá as melhores políticas, duplicando a utilidade de consultar sempre.
+(2) A maior parte do ganho vem de se abster \emph{depois} de uma consulta duvidosa, porque o ponto fraco da consulta ao KG é o realistic linking e não a cobertura do KG (94,9\% contra 61,3\%).
+(3) Num modelo fraco, a relação e a popularidade explicam a maior parte do que ele sabe; os sinais do LLM pouco acrescentam, a verbalised confidence é muito sobreconfiante e a semantic entropy não supera a log-probabilidade em respostas curtas.
+(4) Os sinais do LLM transferem melhor entre níveis de popularidade do que a popularidade, e com o mesmo orçamento ordenar pela popularidade não é melhor do que ao acaso: o routing de \citet{mallen2023} não se transpõe para um KG com realistic linking.
+
+\paragraph{Resposta à pergunta de investigação.} A incerteza calibrada melhora claramente o routing face a consultar sempre, ao routing por popularidade e à confiança não calibrada, mas só ligeiramente face a um baseline probabilístico barato ($+0{,}003$ a $+0{,}022$). Isto não é uma falha dos sinais de incerteza, mas uma propriedade do cenário: num modelo de 1,5B, o que ele sabe é determinado sobretudo pelo tipo de pergunta, por isso os seus próprios sinais pouco acrescentam à relação e à popularidade. A nossa revisão da literatura definiu o objetivo como perceber quando a incerteza é útil e quando basta um modelo simples; aqui, a calibração é indispensável e um modelo barato da pergunta capta a maior parte do sinal. Esperamos, mas não testámos, que os sinais do LLM pesem mais num modelo maior.
+
+\paragraph{Dificuldades.} Limites de pedidos da Wikidata (resolvidos com lotes, API e cache), títulos ambíguos e um ambiente só com CPU, que motivou o modelo de 1,5B.
+
+\paragraph{Trabalho futuro.} (i) Melhor linking (popularidade, descrições, restrições de tipo) para aproximar os 57,6\% do teto de 72,9\%; (ii) características que detetem uma entidade errada; (iii) avaliação com aliases, que a auditoria mostra que subiria a accuracy do KG; (iv) um modelo de 7--8B; e (v) um teste no EntityQuestions.
